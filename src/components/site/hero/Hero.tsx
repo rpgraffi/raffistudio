@@ -5,12 +5,9 @@ import { RuledText } from "@/components/natural-ui/RuledText";
 import { Mail } from "@/components/site/hero/Mail";
 import { Resume } from "@/components/site/hero/Resume";
 import { useLoading } from "@/context/LoadingContext";
-import { gsap } from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { gsap } from "@/lib/gsap";
 import Image from "next/image";
 import React, { useEffect, useMemo, useRef, useState } from "react";
-
-gsap.registerPlugin(ScrollTrigger);
 
 const HEADING = "I design and build digital products.";
 
@@ -210,7 +207,7 @@ export function Hero() {
     >
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-10 lg:gap-40 items-center w-full">
         <div className="order-2 lg:order-1 flex flex-col gap-10 items-start">
-          <h1 className="text-3xl md:text-5xl tracking-tight font-[450] leading-tight text-zinc-800">
+          <h1 className="text-balance text-3xl md:text-5xl tracking-tight font-[450] leading-tight text-zinc-800">
             {headingWordElements}
           </h1>
 

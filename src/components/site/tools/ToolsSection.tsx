@@ -1,5 +1,6 @@
 "use client";
 
+import { usePrefersReducedMotion } from "@/hooks/usePrefersReducedMotion";
 import { useRef } from "react";
 
 import {
@@ -17,6 +18,7 @@ import { ToolsScene } from "./ToolsScene";
 export function ToolsSection() {
   const triggerRef = useRef<HTMLElement>(null);
   const pinRef = useRef<HTMLDivElement>(null);
+  const shouldReduceMotion = usePrefersReducedMotion();
 
   return (
     // Outer section provides the scroll length; ScrollTrigger pins the inner
@@ -24,7 +26,9 @@ export function ToolsSection() {
     <section
       ref={triggerRef}
       className="relative w-full"
-      style={{ height: `${SECTION_HEIGHT_VH}vh` }}
+      style={{
+        height: shouldReduceMotion ? "100vh" : `${SECTION_HEIGHT_VH}vh`,
+      }}
     >
       <div ref={pinRef} className="relative h-screen w-full overflow-hidden">
         <div className="absolute inset-0" style={{ zIndex: 0 }}>
@@ -37,7 +41,7 @@ export function ToolsSection() {
             triggerTarget={triggerRef}
             pinTarget={pinRef}
             scrollSpan={STREAM.scrollSpan}
-            idleDrift={STREAM.idleDrift}
+            idleDrift={shouldReduceMotion ? 0 : STREAM.idleDrift}
             instanceCount={STREAM.instanceCount}
             cycle={STREAM.cycle}
             arcOuter={ARC.arcOuter}
@@ -77,7 +81,9 @@ export function ToolsSection() {
             Pixels & Code
           </h2>
           <p className="mt-4 max-w-xl text-base text-neutral-600 md:text-lg">
-          A great product isn't defined by its tech stack, but as a designer and developer, knowing exactly which tool bridges the gap faster and better is my superpower.
+            A great product isn&apos;t defined by its tech stack, but as a
+            designer and developer, knowing exactly which tool bridges the gap
+            faster and better is my superpower.
           </p>
         </div>
       </div>

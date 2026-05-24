@@ -9,6 +9,31 @@ import toolsPatchVert from "@/shaders/toolsPatch/vertex.glsl";
 
 import { buildAtlas, type AtlasResult } from "./buildAtlas";
 
+type ToolsUniforms = {
+  uTime: THREE.IUniform<number>;
+  uCycle: THREE.IUniform<number>;
+  uHalfW: THREE.IUniform<number>;
+  uSpawnY: THREE.IUniform<number>;
+  uBottomY: THREE.IUniform<number>;
+  uMargin: THREE.IUniform<number>;
+  uPatchSize: THREE.IUniform<number>;
+  uArcOuter: THREE.IUniform<number>;
+  uArcLift: THREE.IUniform<number>;
+  uStretch: THREE.IUniform<number>;
+  uStretchY: THREE.IUniform<number>;
+  uStretchRange: THREE.IUniform<number>;
+  uSquash: THREE.IUniform<number>;
+  uSizeStart: THREE.IUniform<number>;
+  uSizeEnd: THREE.IUniform<number>;
+  uAtlas: THREE.IUniform<THREE.Texture | null>;
+  uAtlasCols: THREE.IUniform<number>;
+  uAtlasRows: THREE.IUniform<number>;
+};
+
+type ToolsShaderMaterial = THREE.ShaderMaterial & {
+  uniforms: ToolsUniforms;
+};
+
 export interface ToolsParticlesProps {
   iconNames: string[];
   /** Total instances; >= iconNames.length so every icon appears multiple times. */
@@ -146,36 +171,38 @@ export function ToolsParticles({
   ]);
 
   // Material with shader.
-  const material = useMemo(
-    () =>
-      new THREE.ShaderMaterial({
+  const material = useMemo<ToolsShaderMaterial>(() => {
+    const uniforms = {
+      uTime: { value: 0 },
+      uCycle: { value: cycle },
+      uHalfW: { value: 1 },
+      uSpawnY: { value: spawnY },
+      uBottomY: { value: -1 },
+      uMargin: { value: margin },
+      uPatchSize: { value: patchSize },
+      uArcOuter: { value: arcOuter },
+      uArcLift: { value: arcLift },
+      uStretch: { value: stretch },
+      uStretchY: { value: stretchY },
+      uStretchRange: { value: stretchRange },
+      uSquash: { value: squash },
+      uSizeStart: { value: sizeStart },
+      uSizeEnd: { value: sizeEnd },
+      uAtlas: { value: null as THREE.Texture | null },
+      uAtlasCols: { value: 1 },
+      uAtlasRows: { value: 1 },
+    } satisfies ToolsUniforms;
+
+    return new THREE.ShaderMaterial({
         vertexShader: toolsPatchVert,
         fragmentShader: toolsPatchFrag,
         transparent: true,
         depthWrite: false,
         depthTest: false,
         side: THREE.DoubleSide,
-        uniforms: {
-          uTime: { value: 0 },
-          uCycle: { value: cycle },
-          uHalfW: { value: 1 },
-          uSpawnY: { value: spawnY },
-          uBottomY: { value: -1 },
-          uMargin: { value: margin },
-          uPatchSize: { value: patchSize },
-          uArcOuter: { value: arcOuter },
-          uArcLift: { value: arcLift },
-          uStretch: { value: stretch },
-          uStretchY: { value: stretchY },
-          uStretchRange: { value: stretchRange },
-          uSquash: { value: squash },
-          uSizeStart: { value: sizeStart },
-          uSizeEnd: { value: sizeEnd },
-          uAtlas: { value: null as THREE.Texture | null },
-          uAtlasCols: { value: 1 },
-          uAtlasRows: { value: 1 },
-        },
-      }),
+        uniforms,
+      }) as ToolsShaderMaterial;
+  },
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [],
   );

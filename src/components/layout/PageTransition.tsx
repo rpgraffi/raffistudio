@@ -1,5 +1,6 @@
 "use client";
 
+import { usePrefersReducedMotion } from "@/hooks/usePrefersReducedMotion";
 import {
   animate as fmAnimate,
   motion,
@@ -30,12 +31,14 @@ interface ClickPosition {
 interface PageTransitionContextType {
   isExiting: boolean;
   direction: TransitionDirection;
+  shouldReduceMotion: boolean;
   navigateTo: (href: string, clickPos?: ClickPosition) => void;
 }
 
 const PageTransitionContext = createContext<PageTransitionContextType>({
   isExiting: false,
   direction: "forward",
+  shouldReduceMotion: false,
   navigateTo: () => {},
 });
 
@@ -63,6 +66,7 @@ export function PageTransitionProvider({
   const [clickPosition, setClickPosition] = useState<ClickPosition | null>(
     null,
   );
+  const shouldReduceMotion = usePrefersReducedMotion();
 
   const radius = useMotionValue(0);
   const innerRadius = useTransform(radius, (r) => r * INNER_RADIUS_PCT);
@@ -78,6 +82,11 @@ export function PageTransitionProvider({
     (href: string, clickPos?: ClickPosition) => {
       if (href === pathname) return;
 
+      if (shouldReduceMotion) {
+        router.push(href);
+        return;
+      }
+
       const currentDepth = pathname.split("/").filter(Boolean).length;
       const targetDepth = href.split("/").filter(Boolean).length;
 
@@ -90,10 +99,12 @@ export function PageTransitionProvider({
       setIsExiting(true);
       setPendingHref(href);
     },
-    [pathname],
+    [pathname, router, shouldReduceMotion],
   );
 
   useEffect(() => {
+    if (shouldReduceMotion) return;
+
     if (isExiting && clickPosition) {
       animRef.current?.stop();
       radius.jump(0);
@@ -102,16 +113,18 @@ export function PageTransitionProvider({
         ease: [0.4, 0, 0.2, 1],
       });
     }
-  }, [isExiting, clickPosition, radius]);
+  }, [isExiting, clickPosition, radius, shouldReduceMotion]);
 
   useEffect(() => {
+    if (shouldReduceMotion) return;
+
     if (isExiting && pendingHref) {
       const timeout = setTimeout(() => {
         router.push(pendingHref);
       }, TRANSITION_DURATION * 1000);
       return () => clearTimeout(timeout);
     }
-  }, [isExiting, pendingHref, router]);
+  }, [isExiting, pendingHref, router, shouldReduceMotion]);
 
   useLayoutEffect(() => {
     window.scrollTo(0, 0);
@@ -127,38 +140,42 @@ export function PageTransitionProvider({
 
   return (
     <PageTransitionContext.Provider
-      value={{ isExiting, direction, navigateTo }}
+      value={{ isExiting, direction, shouldReduceMotion, navigateTo }}
     >
       {children}
 
-      {/* Progressive radial blur */}
-      <motion.div
-        className="fixed inset-0 pointer-events-none z-9999"
-        style={{
-          backdropFilter: `blur(${BLUR_AMOUNT}px)`,
-          WebkitBackdropFilter: `blur(${BLUR_AMOUNT}px)`,
-          maskImage,
-          WebkitMaskImage: maskImage,
-        }}
-        animate={{ opacity: isExiting ? 1 : 0 }}
-        transition={{
-          opacity: { duration: isExiting ? 0 : ENTER_DELAY + 0.2 },
-        }}
-      />
+      {shouldReduceMotion ? null : (
+        <>
+          {/* Progressive radial blur */}
+          <motion.div
+            className="fixed inset-0 pointer-events-none z-9999"
+            style={{
+              backdropFilter: `blur(${BLUR_AMOUNT}px)`,
+              WebkitBackdropFilter: `blur(${BLUR_AMOUNT}px)`,
+              maskImage,
+              WebkitMaskImage: maskImage,
+            }}
+            animate={{ opacity: isExiting ? 1 : 0 }}
+            transition={{
+              opacity: { duration: isExiting ? 0 : ENTER_DELAY + 0.2 },
+            }}
+          />
 
-      {/* White radial glow from click point */}
-      <motion.div
-        className="fixed inset-0 pointer-events-none z-9999"
-        style={{
-          background: `radial-gradient(circle at ${cx}px ${cy}px, rgba(255,255,255,0.35) 0%, rgba(255,255,255,0.06) 35%, transparent 70%)`,
-          maskImage,
-          WebkitMaskImage: maskImage,
-        }}
-        animate={{ opacity: isExiting ? 1 : 0 }}
-        transition={{
-          opacity: { duration: isExiting ? 0 : ENTER_DELAY + 0.2 },
-        }}
-      />
+          {/* White radial glow from click point */}
+          <motion.div
+            className="fixed inset-0 pointer-events-none z-9999"
+            style={{
+              background: `radial-gradient(circle at ${cx}px ${cy}px, rgba(255,255,255,0.35) 0%, rgba(255,255,255,0.06) 35%, transparent 70%)`,
+              maskImage,
+              WebkitMaskImage: maskImage,
+            }}
+            animate={{ opacity: isExiting ? 1 : 0 }}
+            transition={{
+              opacity: { duration: isExiting ? 0 : ENTER_DELAY + 0.2 },
+            }}
+          />
+        </>
+      )}
     </PageTransitionContext.Provider>
   );
 }
@@ -172,7 +189,11 @@ export function PageTransitionWrapper({
   children,
   className,
 }: PageTransitionWrapperProps) {
-  const { isExiting } = usePageTransition();
+  const { isExiting, shouldReduceMotion } = usePageTransition();
+
+  if (shouldReduceMotion) {
+    return <div className={className}>{children}</div>;
+  }
 
   return (
     <motion.div

@@ -126,9 +126,9 @@ export function GoboScene({
 
     // ── Pass 1: render gobo to FBO ──────────────────────────────────────
     const gu = (goboMesh.material as THREE.ShaderMaterial).uniforms;
-    gu.uTime.value      = clock.getElapsedTime() * config.speed;
-    gu.uStrength.value  = config.strength;
-    gu.uDebugMode.value = DEBUG_MODE_VALUES[config.debugMode];
+    gu["uTime"]!.value      = clock.getElapsedTime() * config.speed;
+    gu["uStrength"]!.value  = config.strength;
+    gu["uDebugMode"]!.value = DEBUG_MODE_VALUES[config.debugMode];
 
     goboMesh.visible = true;
     compMesh.visible = false;
@@ -154,10 +154,10 @@ export function GoboScene({
     compMesh.scale.setScalar(cover);
 
     const cu = (compMesh.material as THREE.ShaderMaterial).uniforms;
-    cu.uOpacity.value     = config.shadowOpacity;
-    cu.uShadowColor.value = shadowColor;
-    cu.uBlurRadius.value  = config.goboBlur;
-    cu.uDebugMode.value   = DEBUG_MODE_VALUES[config.debugMode];
+    cu["uOpacity"]!.value     = config.shadowOpacity;
+    cu["uShadowColor"]!.value = shadowColor;
+    cu["uBlurRadius"]!.value  = config.goboBlur;
+    cu["uDebugMode"]!.value   = DEBUG_MODE_VALUES[config.debugMode];
 
     // Debug modes 1-6 bypass the FBO: render gobo directly to screen
     if (config.debugMode !== "none" && config.debugMode !== "final_greyscale") {

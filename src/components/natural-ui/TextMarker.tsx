@@ -144,7 +144,7 @@ export const TextMarker: React.FC<TextMarkerProps> = ({
   opacity = 0.6,
   paddingX = 2,
   paddingY = -2, // Slightly smaller than full line height looks better
-  rotations = 0,
+  rotations: _rotations = 0,
 }) => {
   const id = useId();
   const ref = useRef<HTMLSpanElement>(null);
@@ -168,7 +168,7 @@ export const TextMarker: React.FC<TextMarkerProps> = ({
 
     // Use the first rect as the origin reference, since absolute positioning
     // inside a relative inline element usually anchors to the first line box.
-    const firstRect = rectArray[0];
+    const firstRect = rectArray[0]!;
 
     const calculatedRects = rectArray.map((r) => ({
       width: r.width + paddingX * 2,

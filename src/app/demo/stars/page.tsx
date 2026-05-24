@@ -1,4 +1,4 @@
-import { StarRating } from "@/components/ui/StarRating";
+import { StarRating } from "@/components/natural-ui/StarRating";
 
 export default function StarsDemoPage() {
   return (

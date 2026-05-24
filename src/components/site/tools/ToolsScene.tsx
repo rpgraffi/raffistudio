@@ -1,16 +1,12 @@
 "use client";
 
+import { usePrefersReducedMotion } from "@/hooks/usePrefersReducedMotion";
+import { ScrollTrigger } from "@/lib/gsap";
 import { Canvas, useFrame } from "@react-three/fiber";
-import { gsap } from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useEffect, useRef } from "react";
 
 import { BezierDebugLine } from "./BezierDebugLine";
 import { ToolsParticles, type ToolsParticlesProps } from "./ToolsParticles";
-
-if (typeof window !== "undefined") {
-  gsap.registerPlugin(ScrollTrigger);
-}
 
 type ParticleVisualProps = Omit<ToolsParticlesProps, "timeRef" | "iconNames">;
 
@@ -45,11 +41,12 @@ function SceneInner({
   timeRef,
   ...particleProps
 }: InnerProps) {
-  const lastNow = useRef(performance.now());
+  const lastNow = useRef<number | null>(null);
 
   useFrame(() => {
     const now = performance.now();
-    const dt = Math.min(0.1, (now - lastNow.current) / 1000);
+    const previousNow = lastNow.current ?? now;
+    const dt = Math.min(0.1, (now - previousNow) / 1000);
     lastNow.current = now;
     timeRef.current += dt * idleDrift;
   });
@@ -86,6 +83,7 @@ export function ToolsScene({
   ...particleProps
 }: ToolsSceneProps) {
   const timeRef = useRef(0);
+  const shouldReduceMotion = usePrefersReducedMotion();
 
   // Tracks the scroll progress on the previous onUpdate call so we can drive
   // timeRef by delta rather than absolute position. This means the time value
@@ -95,6 +93,8 @@ export function ToolsScene({
   const prevProgressRef = useRef(0);
 
   useEffect(() => {
+    if (shouldReduceMotion) return;
+
     const triggerEl = triggerTarget.current;
     const pinEl = pinTarget.current;
     if (!triggerEl || !pinEl) return;
@@ -125,11 +125,11 @@ export function ToolsScene({
     return () => {
       trigger.kill();
     };
-  }, [triggerTarget, pinTarget, scrollSpan]);
+  }, [triggerTarget, pinTarget, scrollSpan, shouldReduceMotion]);
 
   return (
     <Canvas
-      dpr={[1, 2]}
+      dpr={shouldReduceMotion ? 1 : [1, 2]}
       camera={{ position: [0, 0, 6], fov: 35, near: 0.1, far: 100 }}
       gl={{
         antialias: true,
@@ -141,7 +141,7 @@ export function ToolsScene({
     >
       <SceneInner
         iconNames={iconNames}
-        idleDrift={idleDrift}
+        idleDrift={shouldReduceMotion ? 0 : idleDrift}
         showBezier={showBezier}
         timeRef={timeRef}
         {...particleProps}

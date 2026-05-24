@@ -197,7 +197,6 @@ export default function TransitionDemo() {
           isActive={isBlurring}
           clickPos={clickPos}
           radius={radius}
-          config={config}
         />
       )}
 
@@ -473,12 +472,10 @@ function ProgressiveStackedOverlay({
   isActive,
   clickPos,
   radius,
-  config,
 }: {
   isActive: boolean;
   clickPos: { x: number; y: number };
   radius: MotionValue<number>;
-  config: BlurConfig;
 }) {
   return (
     <>

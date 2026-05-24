@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useId, useRef, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { PencilStroke } from "./PencilStroke";
 
 interface RuledTextProps {
@@ -25,21 +25,12 @@ export const RuledText: React.FC<RuledTextProps> = ({
   seed,
   revealed = true,
 }) => {
-  const id = useId();
   const containerRef = useRef<HTMLDivElement>(null);
   const textRef = useRef<HTMLSpanElement>(null);
   const [lines, setLines] = useState<{ top: number; width: number }[]>([]);
-  const [fontSize, setFontSize] = useState(16);
 
   const measure = () => {
     if (!containerRef.current || !textRef.current) return;
-
-    // Measure font size
-    const style = window.getComputedStyle(textRef.current);
-    const fs = parseFloat(style.fontSize);
-    if (!isNaN(fs)) {
-      setFontSize(fs);
-    }
 
     const containerRect = containerRef.current.getBoundingClientRect();
     const textRects = textRef.current.getClientRects();

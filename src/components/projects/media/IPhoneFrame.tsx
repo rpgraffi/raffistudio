@@ -5,24 +5,31 @@ interface IPhoneFrameProps {
   src: string;
   alt: string;
   className?: string;
+  showDynamicIsland?: boolean;
 }
 
-export function IPhoneFrame({ src, alt, className = "" }: IPhoneFrameProps) {
+export function IPhoneFrame({
+  src,
+  alt,
+  className = "",
+  showDynamicIsland = true,
+}: IPhoneFrameProps) {
   return (
     <div
       className={cn(
         "relative h-full w-auto aspect-430/932 md:rounded-[44px] rounded-4xl border-4 border-zinc-700 overflow-hidden",
-        className
+        className,
       )}
       style={{
         // @ts-expect-error -- corner-shape is not yet in CSSProperties
         cornerShape: "superellipse(1.6)",
       }}
     >
-      {/* Dynamic Island */}
-      <div className="absolute top-2.5 inset-x-0 flex justify-center z-10 pointer-events-none">
-        <div className="w-[72px] h-[22px] bg-zinc-800 rounded-full" />
-      </div>
+      {showDynamicIsland ? (
+        <div className="absolute top-2.5 inset-x-0 flex justify-center z-10 pointer-events-none">
+          <div className="w-[72px] h-[22px] bg-zinc-800 rounded-full" />
+        </div>
+      ) : null}
 
       {/* Screen Image */}
       <Image

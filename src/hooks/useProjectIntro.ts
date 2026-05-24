@@ -5,15 +5,13 @@ import { useEffect, useRef, useState } from "react";
 // Animation timing constants
 const DRAWING_ANIMATION_DURATION = 1500; // Time for DrawingHeadline to complete (ms)
 const HEADLINE_MOVE_DELAY = 550; // Extra delay before moving headline (ms)
-const BACKGROUND_REVEAL_DELAY = 300; // Time before background fades in (ms)
+const SPRING_SETTLE_DURATION = 800; // Approximate time for the headline spring to settle (ms)
 
 export interface UseProjectIntroOptions {
-  /** Duration for the drawing animation in ms (default: 3000) */
+  /** Duration for the drawing animation in ms (default: 1500) */
   drawingDuration?: number;
-  /** Delay before headline moves after drawing (default: 500) */
+  /** Delay before headline moves after drawing (default: 550) */
   moveDelay?: number;
-  /** Delay before background reveals in ms (default: 500) */
-  backgroundDelay?: number;
   /** Spring stiffness (default: 50) */
   stiffness?: number;
   /** Spring damping (default: 16) */
@@ -25,8 +23,6 @@ export interface UseProjectIntroReturn {
   introPhase: "drawing" | "moving" | "complete";
   /** Whether the drawing animation should start */
   startDrawing: boolean;
-  /** Whether the background should be visible */
-  showBackground: boolean;
   /** Offset to center the headline in viewport */
   headlineOffset: { x: number; y: number } | null;
   /** Whether initial positioning is complete (for instant vs spring transition) */
@@ -56,7 +52,6 @@ export function useProjectIntro(
   const {
     drawingDuration = DRAWING_ANIMATION_DURATION,
     moveDelay = HEADLINE_MOVE_DELAY,
-    backgroundDelay = BACKGROUND_REVEAL_DELAY,
     stiffness = 50,
     damping = 16,
   } = options;
@@ -65,7 +60,6 @@ export function useProjectIntro(
     "drawing" | "moving" | "complete"
   >("drawing");
   const [startDrawing, setStartDrawing] = useState(false);
-  const [showBackground, setShowBackground] = useState(false);
   const [headlineOffset, setHeadlineOffset] = useState<{
     x: number;
     y: number;
@@ -116,15 +110,6 @@ export function useProjectIntro(
     }
   }, [headlineOffset, hasInitialPosition]);
 
-  // Reveal the shadow background after a short delay (allows WebGL to initialize)
-  useEffect(() => {
-    const bgTimer = setTimeout(() => {
-      setShowBackground(true);
-    }, backgroundDelay);
-
-    return () => clearTimeout(bgTimer);
-  }, [backgroundDelay]);
-
   // Start drawing animation after offset is calculated
   useEffect(() => {
     if (!headlineOffset) return;
@@ -153,7 +138,7 @@ export function useProjectIntro(
 
     const completeTimer = setTimeout(() => {
       setIntroPhase("complete");
-    }, 800); // Spring animation duration
+    }, SPRING_SETTLE_DURATION);
 
     return () => clearTimeout(completeTimer);
   }, [introPhase]);
@@ -172,7 +157,6 @@ export function useProjectIntro(
   return {
     introPhase,
     startDrawing,
-    showBackground,
     headlineOffset,
     hasInitialPosition,
     isIntroComplete,

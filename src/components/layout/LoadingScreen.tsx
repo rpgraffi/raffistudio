@@ -11,7 +11,7 @@ const HOLD_AFTER       = 0.3;
 
 // The animation ends when the last stroke finishes.
 const TOTAL_DURATION = Math.max(
-  ...STROKE_DELAYS.map((d, i) => d + STROKE_DURATIONS[i]),
+  ...STROKE_DELAYS.map((d, i) => d + (STROKE_DURATIONS[i] ?? 0)),
 );
 
 export function LoadingScreen() {

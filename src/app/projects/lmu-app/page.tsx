@@ -16,16 +16,16 @@ import { AnimatedDoodle } from "@/components/natural-ui/AnimatedDoodle";
 import { DrawingHeadline } from "@/components/natural-ui/DrawingHeadline";
 import { PencilUnderline } from "@/components/natural-ui/PencilStroke";
 import { RuledText } from "@/components/natural-ui/RuledText";
+import { StarRating } from "@/components/natural-ui/StarRating";
 import { TextMarker } from "@/components/natural-ui/TextMarker";
+import { TextureIcon } from "@/components/natural-ui/TextureIcon";
+import { TextureSection } from "@/components/natural-ui/TextureSection";
 import { PageTransitionWrapper } from "@/components/layout/PageTransition";
+import { IPhoneCarousel } from "@/components/projects/media/IPhoneCarousel";
+import { VideoFrame } from "@/components/projects/media/VideoFrame";
 import { InlineCode } from "@/components/ui/Code";
 import { GridSection } from "@/components/ui/GridSection";
 import { ImageFrame } from "@/components/ui/ImageFrame";
-import { IPhoneCarousel } from "@/components/ui/IPhoneCarousel";
-import { StarRating } from "@/components/ui/StarRating";
-import { TextureIcon } from "@/components/ui/TextureIcon";
-import { TextureSection } from "@/components/ui/TextureSection";
-import { VideoFrame } from "@/components/ui/VideoFrame";
 import { useProjectIntro } from "@/hooks/useProjectIntro";
 import { motion } from "framer-motion";
 import Image from "next/image";
@@ -319,7 +319,7 @@ export default function LMUAppPage() {
                   . So we talked to professors and PhDs and were able to host
                   our own official class called{" "}
                   <PencilUnderline href="https://www.medien.ifi.lmu.de/lehre/arbeiten/detail.xhtml-php?pub=alt_lmustudentsapp">
-                    „Full Stack App Development"
+                    „Full Stack App Development&rdquo;
                   </PencilUnderline>{" "}
                   for the winter and summer semester 2025.
                 </ProjectText>
@@ -405,16 +405,17 @@ export default function LMUAppPage() {
               <ProjectText>
                 We definitely wanted to make the app look, feel and appear
                 official. So we needed a legal way to call it the{" "}
-                <TextMarker>„LMU Students" App</TextMarker>, which we decided to
-                be the name after a long brainstorming session.
+                <TextMarker>„LMU Students&rdquo; App</TextMarker>, which we
+                decided to be the name after a long brainstorming session.
               </ProjectText>
               <ProjectText>
                 This and other reasons led us to first found the university
                 group <TextMarker>LMU Developers</TextMarker> and afterwards the
-                student organization „Technik Referat" of the Student Council. I
-                was officially elected to be the leader of those organizations,
-                but we shared that role equally in our team. Everyone leads so
-                everyone takes responsibility and has the ability to decide.
+                student organization „Technik Referat&rdquo; of the Student
+                Council. I was officially elected to be the leader of those
+                organizations, but we shared that role equally in our team.
+                Everyone leads so everyone takes responsibility and has the
+                ability to decide.
               </ProjectText>
             </ProjectSectionContent>
           </ProjectSection>
@@ -707,8 +708,9 @@ export default function LMUAppPage() {
                   This was probably the hardest part,{" "}
                   <TextMarker>getting the relations right</TextMarker>.
                   Especially when you deal with translations, it isn&apos;t
-                  enough to just put a „title" column. We needed to create a new
-                  translation table with all fields that needed localization.
+                  enough to just put a „title&rdquo; column. We needed to create
+                  a new translation table with all fields that needed
+                  localization.
                 </ProjectText>
               </ProjectTextBlock>
 

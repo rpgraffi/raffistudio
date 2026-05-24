@@ -12,7 +12,7 @@ const TESA_STRIPES = [
   "/images/tesa_stripes/tesa_stripe-04.webp",
   "/images/tesa_stripes/tesa_stripe-05.webp",
   "/images/tesa_stripes/tesa_stripe-06.webp",
-];
+] as const;
 
 type Corner = "top-left" | "top-right" | "bottom-left" | "bottom-right";
 
@@ -43,15 +43,17 @@ interface TesaStripeProps {
 }
 
 function TesaStripe({ position, stripeIndex }: TesaStripeProps) {
+  const stripe = TESA_STRIPES[stripeIndex] ?? TESA_STRIPES[0];
+
   return (
     <div
       className={cn(
         "absolute z-20 w-32 h-40 pointer-events-none select-none",
-        CORNER_STYLES[position]
+        CORNER_STYLES[position],
       )}
     >
       <Image
-        src={TESA_STRIPES[stripeIndex]}
+        src={stripe}
         alt=""
         fill
         className="object-contain drop-shadow-md"
@@ -90,10 +92,17 @@ export function VideoFrame({
 
   // Randomize on client mount
   useEffect(() => {
-    setSeed(Math.floor(Math.random() * 100000));
+    const frame = requestAnimationFrame(() => {
+      setSeed(Math.floor(Math.random() * 100000));
+    });
+
+    return () => cancelAnimationFrame(frame);
   }, []);
 
-  const corners = CORNER_COMBOS[seed % CORNER_COMBOS.length];
+  const corners = CORNER_COMBOS[seed % CORNER_COMBOS.length] ?? [
+    "top-left",
+    "bottom-right",
+  ];
 
   return (
     <div className={cn("relative inline-block", className)} {...props}>

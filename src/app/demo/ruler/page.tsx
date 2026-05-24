@@ -1,6 +1,6 @@
 "use client";
 
-import { GlassRuler } from "@/components/ui/GlassRuler";
+import { GlassRuler } from "@/components/natural-ui/GlassRuler";
 
 const GRADIENTS = [
   "from-rose-400 to-orange-300",

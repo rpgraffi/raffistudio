@@ -14,14 +14,14 @@ import Header from "@/components/layout/Header";
 import { DrawingHeadline } from "@/components/natural-ui/DrawingHeadline";
 import { PencilUnderline } from "@/components/natural-ui/PencilStroke";
 import { RuledText } from "@/components/natural-ui/RuledText";
+import { StarRating } from "@/components/natural-ui/StarRating";
 import { TextMarker } from "@/components/natural-ui/TextMarker";
+import { TextureIcon } from "@/components/natural-ui/TextureIcon";
+import { TextureSection } from "@/components/natural-ui/TextureSection";
 import { PageTransitionWrapper } from "@/components/layout/PageTransition";
+import { VideoFrame } from "@/components/projects/media/VideoFrame";
 import { GridSection } from "@/components/ui/GridSection";
 import { ImageFrame } from "@/components/ui/ImageFrame";
-import { StarRating } from "@/components/ui/StarRating";
-import { TextureIcon } from "@/components/ui/TextureIcon";
-import { TextureSection } from "@/components/ui/TextureSection";
-import { VideoFrame } from "@/components/ui/VideoFrame";
 import { useProjectIntro } from "@/hooks/useProjectIntro";
 import { motion } from "framer-motion";
 import Image from "next/image";
@@ -30,7 +30,6 @@ import Link from "next/link";
 export default function ConvertCompressPage() {
   const {
     startDrawing,
-    showBackground,
     headlineOffset,
     hasInitialPosition,
     isIntroComplete,

@@ -9,10 +9,6 @@ const PX_CM = 38;
 const CM = 15;
 const MX0 = (W - CM * PX_CM) / 2;
 
-// ---------------------------------------------------------------------------
-// Refraction physics (ported from archisvaze/liquid-glass)
-// ---------------------------------------------------------------------------
-
 function surfaceHeight(x: number): number {
   return Math.pow(1 - Math.pow(1 - x, 4), 0.25);
 }
@@ -64,13 +60,13 @@ function displacementMap(
     d[i + 2] = 0;
     d[i + 3] = 255;
   }
-  const r = radius,
-    rSq = r * r,
-    r1Sq = (r + 1) ** 2,
-    rBSq = Math.max(r - bezel, 0) ** 2,
-    wB = w - r * 2,
-    hB = h - r * 2,
-    S = profile.length;
+  const r = radius;
+  const rSq = r * r;
+  const r1Sq = (r + 1) ** 2;
+  const rBSq = Math.max(r - bezel, 0) ** 2;
+  const wB = w - r * 2;
+  const hB = h - r * 2;
+  const S = profile.length;
   for (let y1 = 0; y1 < h; y1++) {
     for (let x1 = 0; x1 < w; x1++) {
       const x = x1 < r ? x1 - r : x1 >= w - r ? x1 - r - wB : 0;
@@ -111,13 +107,13 @@ function specularMap(
   const img = ctx.createImageData(w, h);
   const d = img.data;
   d.fill(0);
-  const r = radius,
-    rSq = r * r,
-    r1Sq = (r + 1) ** 2,
-    rBSq = Math.max(r - bezel, 0) ** 2,
-    wB = w - r * 2,
-    hB = h - r * 2,
-    sv = [Math.cos(angle), Math.sin(angle)];
+  const r = radius;
+  const rSq = r * r;
+  const r1Sq = (r + 1) ** 2;
+  const rBSq = Math.max(r - bezel, 0) ** 2;
+  const wB = w - r * 2;
+  const hB = h - r * 2;
+  const sv: readonly [number, number] = [Math.cos(angle), Math.sin(angle)];
   for (let y1 = 0; y1 < h; y1++) {
     for (let x1 = 0; x1 < w; x1++) {
       const x = x1 < r ? x1 - r : x1 >= w - r ? x1 - r - wB : 0;
@@ -167,10 +163,6 @@ function buildFilter(w: number, h: number, radius: number, id: string): string {
     </filter>`;
 }
 
-// ---------------------------------------------------------------------------
-// Pre-computed ruler marks
-// ---------------------------------------------------------------------------
-
 const MARKS = (() => {
   const p: string[] = [];
   for (let mm = 0; mm <= CM * 10; mm++) {
@@ -187,10 +179,6 @@ const LABELS = (() => {
     out.push({ x: MX0 + mm * (PX_CM / 10), t: String(mm / 10) });
   return out;
 })();
-
-// ---------------------------------------------------------------------------
-// Component
-// ---------------------------------------------------------------------------
 
 interface DragState {
   x: number;
@@ -245,7 +233,7 @@ export function GlassRuler() {
     const startPadding = 24;
     st.current.x = startPadding + W / 2;
     st.current.y = window.scrollY + startPadding + H / 2;
-    st.current.angle = 0.30;
+    st.current.angle = 0.3;
     sync();
   }, [fid]);
 

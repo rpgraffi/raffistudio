@@ -1,7 +1,6 @@
 "use client";
 
-import Autoplay from "embla-carousel-autoplay";
-import useEmblaCarousel from "embla-carousel-react";
+import { useAutoplayEmbla } from "@/hooks/useAutoplayEmbla";
 import React from "react";
 import { IPhoneFrame } from "./IPhoneFrame";
 
@@ -9,21 +8,23 @@ interface IPhoneCarouselProps {
   images: { src: string; alt: string }[];
   className?: string;
   phoneClassName?: string;
+  showDynamicIsland?: boolean;
 }
 
 export const IPhoneCarousel: React.FC<IPhoneCarouselProps> = ({
   images,
   className = "",
   phoneClassName = "",
+  showDynamicIsland = true,
 }) => {
-  const [emblaRef] = useEmblaCarousel(
+  const [emblaRef] = useAutoplayEmbla(
     {
       align: "center",
       dragFree: true,
       skipSnaps: false,
       loop: true,
     },
-    [Autoplay({ delay: 3000, stopOnInteraction: false })]
+    { delay: 3000, stopOnInteraction: false },
   );
 
   return (
@@ -42,6 +43,7 @@ export const IPhoneCarousel: React.FC<IPhoneCarouselProps> = ({
                 src={image.src}
                 alt={image.alt}
                 className={`w-full h-auto md:w-auto md:h-[500px] ${phoneClassName}`}
+                showDynamicIsland={showDynamicIsland}
               />
             </div>
           ))}

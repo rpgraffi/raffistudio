@@ -1,13 +1,12 @@
 "use client";
 
-import { gsap } from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
+import {
+  prefersReducedMotion,
+  usePrefersReducedMotion,
+} from "@/hooks/usePrefersReducedMotion";
+import { gsap, ScrollTrigger } from "@/lib/gsap";
 import Lenis from "lenis";
 import { useEffect } from "react";
-
-if (typeof window !== "undefined") {
-  gsap.registerPlugin(ScrollTrigger);
-}
 
 /** Module-level singleton — lets sibling components call {@link scrollToWithLenis} without context or prop-drilling. */
 let _lenis: Lenis | null = null;
@@ -23,14 +22,26 @@ export function scrollToWithLenis(
   if (_lenis) {
     _lenis.scrollTo(target, options);
   } else if (target instanceof HTMLElement) {
-    target.scrollIntoView({ behavior: "smooth" });
+    target.scrollIntoView({
+      behavior: prefersReducedMotion() ? "auto" : "smooth",
+    });
   } else {
-    window.scrollTo({ top: target, behavior: "smooth" });
+    window.scrollTo({
+      top: target,
+      behavior: prefersReducedMotion() ? "auto" : "smooth",
+    });
   }
 }
 
 export function SmoothScroll({ children }: { children: React.ReactNode }) {
+  const shouldReduceMotion = usePrefersReducedMotion();
+
   useEffect(() => {
+    if (shouldReduceMotion) {
+      _lenis = null;
+      return;
+    }
+
     const lenis = new Lenis();
     _lenis = lenis;
 
@@ -45,7 +56,7 @@ export function SmoothScroll({ children }: { children: React.ReactNode }) {
       lenis.destroy();
       _lenis = null;
     };
-  }, []);
+  }, [shouldReduceMotion]);
 
   return <>{children}</>;
 }

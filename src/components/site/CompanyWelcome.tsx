@@ -3,13 +3,11 @@
 import { scrollToWithLenis } from "@/components/layout/SmoothScroll";
 import { TextMarker } from "@/components/natural-ui/TextMarker";
 import { useLoading } from "@/context/LoadingContext";
+import { usePrefersReducedMotion } from "@/hooks/usePrefersReducedMotion";
+import { gsap, ScrollTrigger } from "@/lib/gsap";
 import { track } from "@vercel/analytics";
-import { gsap } from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useRef, useState } from "react";
-
-gsap.registerPlugin(ScrollTrigger);
 
 const COMPANY_MAX = 40;
 const NOTE_MAX = 200;
@@ -76,13 +74,17 @@ function CompanyWelcomeInner() {
   const [mounted, setMounted] = useState(false);
   const [isReturning, setIsReturning] = useState(false);
   const { isLoading } = useLoading();
+  const shouldReduceMotion = usePrefersReducedMotion();
 
   const sectionRef = useRef<HTMLElement>(null);
 
   useEffect(() => {
-    setMounted(true);
+    const mountFrame = requestAnimationFrame(() => setMounted(true));
+    let returningFrame = 0;
 
-    if (!company) return;
+    if (!company) {
+      return () => cancelAnimationFrame(mountFrame);
+    }
 
     const key = VISIT_KEY_PREFIX + company.toLowerCase();
     let wasSeen = false;
@@ -92,7 +94,7 @@ function CompanyWelcomeInner() {
     } catch {
       // localStorage can be unavailable (private mode, blocked) — not fatal.
     }
-    setIsReturning(wasSeen);
+    returningFrame = requestAnimationFrame(() => setIsReturning(wasSeen));
 
     try {
       track("company_visit", {
@@ -104,6 +106,11 @@ function CompanyWelcomeInner() {
     } catch {
       // Analytics is best-effort.
     }
+
+    return () => {
+      cancelAnimationFrame(mountFrame);
+      cancelAnimationFrame(returningFrame);
+    };
   }, [company, role, ref]);
 
   useEffect(() => {
@@ -117,6 +124,15 @@ function CompanyWelcomeInner() {
     // correct offsets. Without this, scroll-pinned animations are broken when
     // a request parameter is present.
     const raf = requestAnimationFrame(() => ScrollTrigger.refresh());
+
+    if (shouldReduceMotion) {
+      const animatedItems = section.querySelectorAll<HTMLElement>(
+        ".welcome-badge, .welcome-word, .welcome-note",
+      );
+      gsap.set(animatedItems, { opacity: 1, y: 0 });
+
+      return () => cancelAnimationFrame(raf);
+    }
 
     const ctx = gsap.context(() => {
       const tl = gsap.timeline();
@@ -194,7 +210,7 @@ function CompanyWelcomeInner() {
       cancelAnimationFrame(raf);
       ctx.revert();
     };
-  }, [isLoading, mounted, company]);
+  }, [isLoading, mounted, company, shouldReduceMotion]);
 
   if (!company) return null;
 

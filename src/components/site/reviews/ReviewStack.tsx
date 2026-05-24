@@ -1,11 +1,9 @@
 "use client";
 
-import { gsap } from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { usePrefersReducedMotion } from "@/hooks/usePrefersReducedMotion";
+import { gsap } from "@/lib/gsap";
 import Image from "next/image";
 import { useEffect, useRef } from "react";
-
-gsap.registerPlugin(ScrollTrigger);
 
 const postcards = [
   { src: "/images/reviews/postcard-tim.webp", alt: "Review from Tim" },
@@ -20,6 +18,7 @@ export function ReviewStack() {
   const sectionRef = useRef<HTMLDivElement>(null);
   const stackRef = useRef<HTMLDivElement>(null);
   const cardRefs = useRef<(HTMLDivElement | null)[]>([]);
+  const shouldReduceMotion = usePrefersReducedMotion();
 
   useEffect(() => {
     const section = sectionRef.current;
@@ -28,6 +27,19 @@ export function ReviewStack() {
 
     const cards = cardRefs.current.filter(Boolean) as HTMLDivElement[];
     if (cards.length === 0) return;
+
+    if (shouldReduceMotion) {
+      cards.forEach((card, i) => {
+        gsap.set(card, {
+          y: 0,
+          rotateX: 0,
+          rotateZ: SEED_ROTATIONS[i] ?? 0,
+          scale: 1,
+          opacity: 1,
+        });
+      });
+      return;
+    }
 
     const ctx = gsap.context(() => {
       gsap.set(cards, {
@@ -50,7 +62,7 @@ export function ReviewStack() {
       });
 
       cards.forEach((card, i) => {
-        const landRotation = SEED_ROTATIONS[i];
+        const landRotation = SEED_ROTATIONS[i] ?? 0;
 
         tl.to(
           card,
@@ -70,19 +82,30 @@ export function ReviewStack() {
     }, section);
 
     return () => ctx.revert();
-  }, []);
+  }, [shouldReduceMotion]);
 
   return (
-    <section ref={sectionRef} className="relative" style={{ height: `${(postcards.length + 1) * 50}vh` }}>
-      <div ref={stackRef} className="h-screen w-full flex items-center justify-center">
+    <section
+      ref={sectionRef}
+      className="relative"
+      style={{ height: `${(postcards.length + 1) * 50}vh` }}
+    >
+      <div
+        ref={stackRef}
+        className="h-screen w-full flex items-center justify-center"
+      >
         <h2 className="absolute inset-0 flex items-center justify-center text-center tracking-tight text-4xl md:text-6xl text-foreground pointer-events-none select-none z-0">
-          Love from my<br />colleagues
+          Love from my
+          <br />
+          colleagues
         </h2>
         <div className="relative w-[90vw] max-w-[600px] aspect-900/628">
           {postcards.map((card, i) => (
             <div
               key={card.src}
-              ref={(el) => { cardRefs.current[i] = el; }}
+              ref={(el) => {
+                cardRefs.current[i] = el;
+              }}
               className="absolute inset-0 will-change-transform [box-shadow:0_4px_8px_rgba(0,0,0,0.18)]"
               style={{ zIndex: i + 1 }}
             >

@@ -1,7 +1,6 @@
 "use client";
 
-import Autoplay from "embla-carousel-autoplay";
-import useEmblaCarousel from "embla-carousel-react";
+import { useAutoplayEmbla } from "@/hooks/useAutoplayEmbla";
 import Image from "next/image";
 import React from "react";
 
@@ -40,13 +39,13 @@ export const PatchesRow: React.FC<PatchesRowProps> = ({
   patches,
   className = "",
 }) => {
-  const [emblaRef] = useEmblaCarousel(
+  const [emblaRef] = useAutoplayEmbla(
     {
       align: "start",
       containScroll: "trimSnaps",
       dragFree: true,
     },
-    [Autoplay({ delay: 2000})]
+    { delay: 2000 },
   );
 
   return (

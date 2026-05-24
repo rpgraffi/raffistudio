@@ -7,8 +7,52 @@ import { Folder } from "@/components/site/projects/Folder";
 import { Hero } from "@/components/site/hero/Hero";
 import { ReviewStack } from "@/components/site/reviews/ReviewStack";
 import { ToolsSection } from "@/components/site/tools/ToolsSection";
+import {
+  homeProjectCards,
+  type HomeProjectCard,
+} from "@/features/home/projectCards";
 import { Analytics } from "@vercel/analytics/next";
 import Image from "next/image";
+
+const PROJECT_PATCH_CLASS = "w-10 h-10 sm:w-14 sm:h-14 md:w-20 md:h-20";
+
+function HomeProjectFolder({ project }: { project: HomeProjectCard }) {
+  return (
+    <Folder
+      className="w-full"
+      href={project.href}
+      title={project.title}
+      loc_and_time={project.locAndTime}
+      tags={project.tags}
+      patches={project.patches.map((patch) => (
+        <Patch
+          key={patch.id}
+          src={patch.src}
+          alt={patch.alt}
+          className={PROJECT_PATCH_CLASS}
+        />
+      ))}
+      card={
+        <Image
+          src={project.card.src}
+          alt={project.card.alt}
+          fill
+          className="object-contain"
+        />
+      }
+      logo={
+        <div className={project.logo.className}>
+          <Image
+            src={project.logo.src}
+            alt={project.logo.alt}
+            fill
+            className="object-contain"
+          />
+        </div>
+      }
+    />
+  );
+}
 
 export default function Home() {
   return (
@@ -28,183 +72,9 @@ export default function Home() {
             My Work
           </h2>
           <div className="grid grid-cols-1 auto-rows-[70vh] place-items-center md:flex md:flex-wrap md:auto-rows-auto md:justify-center md:gap-52">
-            <Folder
-              className="w-full"
-              href="/projects/convert-compress"
-              title="Convert & Compress"
-              loc_and_time="Munich • Winter 2025"
-              tags={["Development", "UX Design", "Marketing", "macOS"]}
-              patches={[
-                <Patch
-                  key="swift"
-                  src="/images/texture-icons/swift.webp"
-                  alt="Swift"
-                  className="w-10 h-10 sm:w-14 sm:h-14 md:w-20 md:h-20"
-                />,
-                <Patch
-                  key="xcode"
-                  src="/images/texture-icons/xcode.webp"
-                  alt="Xcode"
-                  className="w-10 h-10 sm:w-14 sm:h-14 md:w-20 md:h-20"
-                />,
-                <Patch
-                  key="github"
-                  src="/images/texture-icons/github.webp"
-                  alt="GitHub"
-                  className="w-10 h-10 sm:w-14 sm:h-14 md:w-20 md:h-20"
-                />,
-                <Patch
-                  key="figma"
-                  src="/images/texture-icons/figma.webp"
-                  alt="Figma"
-                  className="w-10 h-10 sm:w-14 sm:h-14 md:w-20 md:h-20"
-                />,
-              ]}
-              card={
-                <Image
-                  src="/images/project/work-cards/studio-raffi.avif"
-                  alt="Studio Raffi"
-                  fill
-                  className="object-contain"
-                />
-              }
-              logo={
-                <div className="h-20 w-20">
-                  <Image
-                    src="/images/project/logos/convert_compress-logo.webp"
-                    alt="Convert & Compress"
-                    fill
-                    className="object-contain"
-                  />
-                </div>
-              }
-            />
-            <Folder
-              className="w-full"
-              href="/projects/lmu-app"
-              title="LMU Students"
-              loc_and_time="Munich • Fall 2024"
-              tags={["UX Design", "Backend", "Mobile App"]}
-              patches={[
-                <Patch
-                  key="figma"
-                  src="/images/texture-icons/figma.webp"
-                  alt="Figma"
-                  className="w-10 h-10 sm:w-14 sm:h-14 md:w-20 md:h-20"
-                />,
-                <Patch
-                  key="flutter"
-                  src="/images/texture-icons/flutter.webp"
-                  alt="Flutter"
-                  className="w-10 h-10 sm:w-14 sm:h-14 md:w-20 md:h-20"
-                />,
-                <Patch
-                  key="dart"
-                  src="/images/texture-icons/dart.webp"
-                  alt="Dart"
-                  className="w-10 h-10 sm:w-14 sm:h-14 md:w-20 md:h-20"
-                />,
-                <Patch
-                  key="github"
-                  src="/images/texture-icons/github.webp"
-                  alt="GitHub"
-                  className="w-10 h-10 sm:w-14 sm:h-14 md:w-20 md:h-20"
-                />,
-                <Patch
-                  key="python"
-                  src="/images/texture-icons/python.webp"
-                  alt="Python"
-                  className="w-10 h-10 sm:w-14 sm:h-14 md:w-20 md:h-20"
-                />,
-                <Patch
-                  key="docker"
-                  src="/images/texture-icons/docker.webp"
-                  alt="Docker"
-                  className="w-10 h-10 sm:w-14 sm:h-14 md:w-20 md:h-20"
-                />,
-                <Patch
-                  key="postgres"
-                  src="/images/texture-icons/postgres.webp"
-                  alt="PostgreSQL"
-                  className="w-10 h-10 sm:w-14 sm:h-14 md:w-20 md:h-20"
-                />,
-                <Patch
-                  key="graphql"
-                  src="/images/texture-icons/graphql.webp"
-                  alt="GraphQL"
-                  className="w-10 h-10 sm:w-14 sm:h-14 md:w-20 md:h-20"
-                />,
-                <Patch
-                  key="nginx"
-                  src="/images/texture-icons/nginx.webp"
-                  alt="Nginx"
-                  className="w-10 h-10 sm:w-14 sm:h-14 md:w-20 md:h-20"
-                />,
-              ]}
-              card={
-                <Image
-                  src="/images/project/work-cards/lmu.avif"
-                  alt="LMU App"
-                  fill
-                  className="object-contain"
-                />
-              }
-              logo={
-                <div className="h-20 w-20">
-                  <Image
-                    src="/images/project/logos/lmu_app-logo.webp"
-                    alt="LMU App"
-                    fill
-                    className="object-contain"
-                  />
-                </div>
-              }
-            />
-            <Folder
-              className="w-full"
-              href="/projects/tradar"
-              title="TRADAR"
-              loc_and_time="Munich • 2023"
-              tags={["UX Design", "Web Design", "Flows", "Animations"]}
-              patches={[
-                <Patch
-                  key="figma"
-                  src="/images/texture-icons/figma.webp"
-                  alt="Figma"
-                  className="w-10 h-10 sm:w-14 sm:h-14 md:w-20 md:h-20"
-                />,
-                <Patch
-                  key="react"
-                  src="/images/texture-icons/react.webp"
-                  alt="React"
-                  className="w-10 h-10 sm:w-14 sm:h-14 md:w-20 md:h-20"
-                />,
-                <Patch
-                  key="rive"
-                  src="/images/texture-icons/rive.webp"
-                  alt="Rive"
-                  className="w-10 h-10 sm:w-14 sm:h-14 md:w-20 md:h-20"
-                />,
-              ]}
-              card={
-                <Image
-                  src="/images/project/work-cards/tradar.avif"
-                  alt="TRADAR"
-                  fill
-                  className="object-contain"
-                />
-              }
-              logo={
-                <div className="h-20 w-60">
-                  <Image
-                    src="/images/project/logos/tradar-logo.svg"
-                    alt="TRADAR"
-                    fill
-                    className="object-contain"
-                  />
-                </div>
-              }
-            />
+            {homeProjectCards.map((project) => (
+              <HomeProjectFolder key={project.href} project={project} />
+            ))}
           </div>
         </section>
 

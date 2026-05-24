@@ -70,6 +70,7 @@ export function Folder({
     const el = containerRef.current;
     if (!el) return;
     const observer = new ResizeObserver(([entry]) => {
+      if (!entry) return;
       setScale(Math.min(entry.contentRect.width / 600, 1));
     });
     observer.observe(el);

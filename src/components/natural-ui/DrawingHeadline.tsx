@@ -136,7 +136,6 @@ export const DrawingHeadline: React.FC<DrawingHeadlineProps> = ({
 
     const containerWidth = container.offsetWidth;
     const style = window.getComputedStyle(container);
-    const fontSize = parseFloat(style.fontSize);
 
     // If explicit breaks, use those
     if (hasExplicitBreaks && explicitLines.length > 0) {

@@ -5,13 +5,6 @@ import { StatsRow } from "./Stats";
 import { PencilStroke } from "@/components/natural-ui/PencilStroke";
 import React from "react";
 
-interface RatingRowProps {
-  stars: number;
-  className?: string;
-  downloadUrl?: string;
-  downloadImage?: string;
-}
-
 export interface ProjectStatsProps {
   stats: { value: string; label: string }[];
   tools: { src: string; alt: string }[];

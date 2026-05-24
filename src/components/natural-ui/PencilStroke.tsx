@@ -55,11 +55,11 @@ const PencilStrokeRenderer: React.FC<PencilStrokeProps & { id: string }> = ({
 
     points.push([width, centerY]);
 
-    let d = `M ${points[0][0]} ${points[0][1]}`;
+    let d = `M ${points[0]![0]} ${points[0]![1]}`;
 
     for (let i = 1; i < points.length; i++) {
-      const prev = points[i - 1];
-      const curr = points[i];
+      const prev = points[i - 1]!;
+      const curr = points[i]!;
 
       const cp1x = prev[0] + (curr[0] - prev[0]) / 3;
       const cp1y = prev[1];
@@ -269,7 +269,7 @@ export const PencilUnderline: React.FC<PencilUnderlineProps> = ({
         // that child is at the start of the first line box.
         // So we calculate offset from the first rect.
 
-        const firstRect = rects[0];
+        const firstRect = rects[0]!;
         const leftOffset = r.left - firstRect.left;
         const topOffset = r.top - firstRect.top;
 

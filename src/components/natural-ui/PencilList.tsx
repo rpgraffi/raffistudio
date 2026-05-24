@@ -60,18 +60,18 @@ export const PencilCircle: React.FC<PencilCircleProps> = ({
 
     if (points.length < 2) return "";
 
-    let d = `M ${points[0][0]} ${points[0][1]}`;
+    let d = `M ${points[0]![0]} ${points[0]![1]}`;
 
     for (let i = 1; i < points.length - 1; i++) {
-      const curr = points[i];
-      const next = points[i + 1];
+      const curr = points[i]!;
+      const next = points[i + 1]!;
       const endX = round((curr[0] + next[0]) / 2);
       const endY = round((curr[1] + next[1]) / 2);
       d += ` Q ${curr[0]} ${curr[1]}, ${endX} ${endY}`;
     }
 
-    const last = points[points.length - 1];
-    const secondLast = points[points.length - 2];
+    const last = points[points.length - 1]!;
+    const secondLast = points[points.length - 2]!;
     d += ` Q ${secondLast[0]} ${secondLast[1]}, ${last[0]} ${last[1]}`;
 
     return d;
